@@ -285,6 +285,20 @@ button:disabled,
   }
 }
 
+/* Keep the desktop navigation centered while the logo and account actions
+   stay anchored to opposite ends of the pill. */
+@media (min-width: 1101px) {
+  .landing-navbar-inner {
+    position: relative;
+  }
+  .landing-nav-links {
+    position: absolute;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+}
+
 @media (min-width: 1101px) {
   .hero-subtitle {
     max-width: 680px;
@@ -3371,6 +3385,34 @@ button:disabled,
     color: #111 !important;
     font-weight: 700;
     text-decoration: none;
+  }
+}
+
+/* The decorative rings need to stay near the edges on standard desktop
+   widths; the larger original treatment is retained on ultrawide screens. */
+@media (min-width: 1101px) and (max-width: 1600px) {
+  .landing-statement-circle-left {
+    top: -145px;
+    left: calc((100% - 100vw) / 2 + 8px);
+    width: clamp(140px, 11vw, 170px);
+  }
+  .landing-statement-circle-right {
+    right: calc((100% - 100vw) / 2 - 8px);
+    width: clamp(150px, 12vw, 180px);
+  }
+}
+
+/* Tablet layouts keep the statement text readable while the rings sit in
+   the outer gutters instead of crossing the copy. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .landing-statement-circle-left {
+    top: -50px;
+    left: calc((100% - 100vw) / 2 - 24px);
+    width: clamp(96px, 11vw, 112px);
+  }
+  .landing-statement-circle-right {
+    right: calc((100% - 100vw) / 2 - 8px);
+    width: clamp(112px, 14vw, 150px);
   }
 }
 
