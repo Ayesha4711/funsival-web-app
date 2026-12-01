@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import logo from "@/assets/images/logo.svg";
 import { SettingsIcon, StarIcon, CreditCardIcon, MenuIcon, CloseIcon, UserIcon } from "@/icons";
 
@@ -36,12 +37,15 @@ const profileMenuItems = [
   { Icon: StarIcon,       label: "Insurance & Protection",href: "#" },
   { Icon: StarIcon,       label: "Host Tools",            href: "#" },
   { Icon: StarIcon,       label: "Calculator",            href: "#" },
+  // Admin access stays available at /admin/login without a public menu link.
 ];
 
 export default function LandingNavbar() {
+  const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoHref, setLogoHref] = useState("/");
+  const [activeSection, setActiveSection] = useState("");
   const profileRef = useRef(null);
 
   const scrollToSection = (event, sectionId) => {
@@ -55,6 +59,29 @@ export default function LandingNavbar() {
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
     }
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveSection("");
+      return;
+    }
+
+    const sectionIds = ["browse-by-adventure", "how-it-works"];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.1, 0.25, 0.5] });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  const providerActive = pathname.startsWith("/signup/role-selection");
 
   useEffect(() => {
     function handleClick(e) {
@@ -82,9 +109,9 @@ export default function LandingNavbar() {
           </Link>
 
           <nav className="landing-nav-links" aria-label="Main navigation">
-            <a href="#browse-by-adventure" onClick={(event) => scrollToSection(event, "browse-by-adventure")}>Explore</a>
-            <a href="#how-it-works" onClick={(event) => scrollToSection(event, "how-it-works")}>How it works</a>
-            <Link href="/signup/role-selection">Become a provider</Link>
+            <a href="#browse-by-adventure" className={activeSection === "browse-by-adventure" ? "is-active" : ""} aria-current={activeSection === "browse-by-adventure" ? "location" : undefined} onClick={(event) => { setActiveSection("browse-by-adventure"); scrollToSection(event, "browse-by-adventure"); }}>Explore</a>
+            <a href="#how-it-works" className={activeSection === "how-it-works" ? "is-active" : ""} aria-current={activeSection === "how-it-works" ? "location" : undefined} onClick={(event) => { setActiveSection("how-it-works"); scrollToSection(event, "how-it-works"); }}>How it works</a>
+            <Link href="/signup/role-selection" className={providerActive ? "is-active" : ""} aria-current={providerActive ? "page" : undefined}>Become a provider</Link>
           </nav>
 
           {/* Right side */}
@@ -94,6 +121,7 @@ export default function LandingNavbar() {
             <Link href="/signup/role-selection" className="landing-signup hidden md:block shrink-0 px-5 py-2 bg-[#FEB538] hover:bg-[#e0b430] text-gray-900 rounded-full text-sm transition-colors duration-200 whitespace-nowrap">
               Sign Up
             </Link>
+            {/* <Link href="/admin/login" className="landing-admin-login hidden md:block shrink-0">Admin login</Link> */}
 
             {/* Hamburger — mobile only */}
             <button
@@ -149,14 +177,15 @@ export default function LandingNavbar() {
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><CloseIcon size={22} /></button>
             </div>
             <nav aria-label="Mobile navigation">
-              <a href="#browse-by-adventure" onClick={(event) => { scrollToSection(event, "browse-by-adventure"); setMenuOpen(false); }}>Explore</a>
-              <a href="#how-it-works" onClick={(event) => { scrollToSection(event, "how-it-works"); setMenuOpen(false); }}>How it works</a>
-              <Link href="/signup/role-selection" onClick={() => setMenuOpen(false)}>Become a provider</Link>
+              <a href="#browse-by-adventure" className={activeSection === "browse-by-adventure" ? "is-active" : ""} aria-current={activeSection === "browse-by-adventure" ? "location" : undefined} onClick={(event) => { setActiveSection("browse-by-adventure"); scrollToSection(event, "browse-by-adventure"); setMenuOpen(false); }}>Explore</a>
+              <a href="#how-it-works" className={activeSection === "how-it-works" ? "is-active" : ""} aria-current={activeSection === "how-it-works" ? "location" : undefined} onClick={(event) => { setActiveSection("how-it-works"); scrollToSection(event, "how-it-works"); setMenuOpen(false); }}>How it works</a>
+              <Link href="/signup/role-selection" className={providerActive ? "is-active" : ""} aria-current={providerActive ? "page" : undefined} onClick={() => setMenuOpen(false)}>Become a provider</Link>
             </nav>
             <div className="landing-mobile-menu-actions">
               <Link href="/login" onClick={() => setMenuOpen(false)}>Login</Link>
               <Link href="/signup/role-selection" onClick={() => setMenuOpen(false)}>Sign Up</Link>
             </div>
+            {/* <Link className="landing-mobile-admin-link" href="/admin/login" onClick={() => setMenuOpen(false)}>Admin login</Link> */}
           </div>
         </>
       )}
