@@ -154,6 +154,11 @@ button:disabled,
     color: white;
     text-decoration: none;
   }
+  .landing-nav-links a.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+  }
   .landing-navbar-inner > div:last-child {
     display: flex;
     align-items: center;
@@ -1958,6 +1963,11 @@ button:disabled,
     font-weight: 600;
     text-decoration: none;
   }
+  .landing-mobile-menu nav a.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
   .landing-mobile-menu-actions {
     display: grid;
     gap: 10px;
@@ -3512,6 +3522,11 @@ button:disabled,
     font-size: 17px;
     font-weight: 600;
     text-decoration: none;
+  }
+  .landing-mobile-menu nav a.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
   .landing-mobile-menu-actions {
     display: grid;
